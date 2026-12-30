@@ -86,7 +86,7 @@ export default function App() {
   }
 
   return (
-    <div id="top" className="min-h-screen flex flex-col overflow-x-clip bg-[#F2F4F8] text-[#0B111E]">
+    <div id="top" className="min-h-screen flex flex-col overflow-x-clip bg-white text-[#111315]">
       <Navbar
         activePage={activePage}
         onNavigate={navigate}

@@ -2,7 +2,8 @@ import { useState, useRef } from 'react';
 import {
   ArrowRight,
   Check,
-  Droplets,
+  ChevronLeft,
+  ChevronRight,
   Leaf,
   Rotate3D,
   ShieldCheck,
@@ -24,33 +25,33 @@ const TRUNK_STARTER_SKUS = ['DC 386', 'S-TEX 377', 'EBT-6110', 'SHOWA-282'];
 const HERO_SLIDES = [
   {
     id: 'auto',
-    label: '01 EV & Auto',
+    label: '01 EV & Automotive',
     image: './images/hero-assembly.jpg',
     sku: 'DC 386',
-    hotspot: { x: 48, y: 54 },
-    callout: 'EN 388 4X42C · DURACoil® Cut C',
-    headline: 'Automotive & EV Assembly',
-    sub: 'Select a workplace zone to match cut, oil, and precision hazards with certified SHOWA® protection.',
+    hotspot: { x: 50, y: 50 },
+    rating: 'EN 388 4X42C · Cut C',
+    headline: 'Engineered Hand Protection for Indian Industry',
+    sub: 'Japanese vertical craftsmanship built for automotive, EV, and precision assembly lines.',
   },
   {
     id: 'chem',
-    label: '02 Chemical',
+    label: '02 Chemical & Process',
     image: './images/station-chemical.jpg',
     sku: 'CS720',
-    hotspot: { x: 47, y: 52 },
-    callout: 'EN ISO 374 Type A · ChemRest®',
-    headline: 'Chemical & Process Protection',
-    sub: 'Double-dipped nitrile barriers engineered for solvents, acids, and caustic handling.',
+    hotspot: { x: 48, y: 50 },
+    rating: 'EN ISO 374 Type A',
+    headline: 'Certified Chemical & Solvent Defense',
+    sub: 'Double-dipped nitrile barriers tested against industrial acids, caustics, and solvents.',
   },
   {
     id: 'cold',
-    label: '03 Cold Chain',
+    label: '03 Cold-Chain & Wet',
     image: './images/station-cold.jpg',
     sku: 'SHOWA-282',
-    hotspot: { x: 52, y: 50 },
-    callout: 'TEMRES® Waterproof + Breathable',
-    headline: 'Cold-Chain & Wet Operations',
-    sub: 'Micro-porous PU blocks liquid out while venting hand moisture in humid and sub-zero environments.',
+    hotspot: { x: 52, y: 48 },
+    rating: 'TEMRES® Waterproof',
+    headline: 'Waterproof Outside. Breathable Inside.',
+    sub: 'Micro-porous polyurethane technology keeping hands dry in humid and sub-zero floors.',
   },
 ];
 
@@ -82,6 +83,9 @@ export function KineticBentoHero({
   const gripScore = activeFitProduct.gripMetrics[gripMode];
   const ebtPct = Math.round((ebtDay / 386) * 82);
 
+  const prevSlide = () => setHeroIdx((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  const nextSlide = () => setHeroIdx((i) => (i + 1) % HERO_SLIDES.length);
+
   const handlePointerDown = (e: React.PointerEvent) => {
     draggingRef.current = { active: true, startX: e.clientX, baseDeg: rotateDeg };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -98,116 +102,116 @@ export function KineticBentoHero({
   };
 
   return (
-    <section id="showroom" className="px-3 sm:px-6 pt-5 sm:pt-7 pb-10">
-      <div className="max-w-7xl mx-auto space-y-5">
-        {/* Clean Headline */}
-        <div className="px-1">
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0B111E]">
-            Engineered Hand Protection for Indian Industry
-          </h1>
-        </div>
+    <div id="showroom" className="space-y-0">
+      {/* =====================================================================
+          BANNER 1: FULL-WIDTH LANDING HERO CAROUSEL (Starts immediately, zero text above)
+         ===================================================================== */}
+      <section className="relative w-full min-h-[520px] sm:min-h-[600px] bg-[#111315] text-white overflow-hidden flex flex-col justify-between">
+        <img
+          src={activeSlide.image}
+          alt={activeSlide.headline}
+          fetchPriority="high"
+          className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+          width={1600}
+          height={900}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#111315]/95 via-[#111315]/35 to-[#111315]/25" />
 
-        {/* ROW 1: HERO WALKTHROUGH (7 cols) + DARK 360° PRODUCT VIEW (5 cols) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          {/* TILE 1: ASSEMBLY-LINE WALKTHROUGH */}
-          <div className="lg:col-span-7 relative rounded-[28px] overflow-hidden bg-[#0B111E] text-white shadow-bento min-h-[380px] sm:min-h-[450px] flex flex-col justify-between group">
-            <img
-              src={activeSlide.image}
-              alt={`${activeSlide.headline} — SHOWA Gloves India`}
-              fetchPriority="high"
-              className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
-              width={1280}
-              height={720}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B111E]/95 via-[#0B111E]/35 to-[#0B111E]/30" />
-
-            {/* Top Bar: Station Tabs */}
-            <div className="relative z-10 p-4 sm:p-6 flex items-center justify-end">
-              <div className="flex items-center gap-1 bg-black/45 backdrop-blur-md border border-white/15 p-1 rounded-full">
-                {HERO_SLIDES.map((slide, idx) => (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    onClick={() => setHeroIdx(idx)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
-                      idx === heroIdx ? 'bg-[#0066FF] text-white shadow' : 'text-slate-200 hover:text-white'
-                    }`}
-                  >
-                    {slide.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Interactive AR Hotspot Pin over the Hands */}
-            <button
-              type="button"
-              onClick={() => onInspectProduct(activeSlideProduct)}
-              style={{ left: `${activeSlide.hotspot.x}%`, top: `${activeSlide.hotspot.y}%` }}
-              className="pulse-hotspot absolute z-20 -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0066FF]/95 hover:bg-[#0052D4] text-white border border-white/40 shadow-bento-dark text-xs font-bold cursor-pointer transition-transform hover:scale-105"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-              <span>{activeSlide.sku}</span>
-              <span className="hidden sm:inline text-white/80 font-medium">· {activeSlide.callout}</span>
-            </button>
-
-            {/* Bottom Content Overlay */}
-            <div className="relative z-10 p-4 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="space-y-1.5 max-w-md">
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-                  {activeSlide.headline}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed">{activeSlide.sub}</p>
-              </div>
-              <div className="shrink-0">
-                <button
-                  type="button"
-                  onClick={() => onOpenApplications?.()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white text-[#0B111E] hover:bg-slate-100 text-xs font-extrabold shadow transition-colors cursor-pointer"
-                >
-                  Explore Applications
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
+        {/* Top Slide Selector inside Carousel */}
+        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 flex items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-1 bg-black/50 backdrop-blur-md border border-white/15 p-1 rounded-full">
+            {HERO_SLIDES.map((slide, idx) => (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={() => setHeroIdx(idx)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  idx === heroIdx ? 'bg-[#84BD00] text-[#111315]' : 'text-white/80 hover:text-white'
+                }`}
+              >
+                {slide.label}
+              </button>
+            ))}
           </div>
 
-          {/* TILE 2: DARK MIDNIGHT 360° PRODUCT VIEW */}
-          <div className="lg:col-span-5 rounded-[28px] bg-[#0B111E] text-white p-5 sm:p-6 shadow-bento flex flex-col justify-between gap-4 relative overflow-hidden border border-slate-800/80">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#60A5FA]">
-                  <Rotate3D className="w-3.5 h-3.5" />
-                  360° Product View
-                </span>
-                <h2 className="text-lg sm:text-xl font-extrabold mt-0.5">{activeFitProduct.name}</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => onInspectProduct(activeFitProduct)}
-                className="text-xs font-bold text-slate-300 hover:text-white underline underline-offset-4 cursor-pointer shrink-0"
-              >
-                Full Specs
-              </button>
-            </div>
+          <div className="hidden sm:flex items-center gap-2">
+            <button
+              type="button"
+              onClick={prevSlide}
+              aria-label="Previous banner slide"
+              className="w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={nextSlide}
+              aria-label="Next banner slide"
+              className="w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
 
-            {/* Interactive Pointer-Drag 360° Glove Stage */}
+        {/* Clean Single-Line Interactive Hotspot Pin */}
+        <button
+          type="button"
+          onClick={() => onInspectProduct(activeSlideProduct)}
+          style={{ left: `${activeSlide.hotspot.x}%`, top: `${activeSlide.hotspot.y}%` }}
+          className="pulse-hotspot absolute z-20 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#111315]/90 hover:bg-[#0055B8] text-white border border-[#84BD00] shadow-2xl text-xs font-bold whitespace-nowrap cursor-pointer transition-colors"
+        >
+          <ShieldCheck className="w-3.5 h-3.5 text-[#84BD00] shrink-0" />
+          <span>{activeSlide.sku}</span>
+          <span className="text-white/75 font-medium">· {activeSlide.rating}</span>
+        </button>
+
+        {/* Bottom Editorial Copy Overlay */}
+        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 pb-10 sm:pb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
+              {activeSlide.headline}
+            </h1>
+            <p className="text-sm sm:text-base text-slate-200/90 max-w-xl">
+              {activeSlide.sub}
+            </p>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenApplications?.()}
+              className="px-6 py-3 rounded-full bg-[#84BD00] hover:bg-[#74A700] text-[#111315] text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 shadow-lg transition-colors cursor-pointer"
+            >
+              Explore Applications
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          BANNER 2: SINGLE FULL-WIDTH 360° PRODUCT VIEW BANNER (Dark SHOWA Studio)
+         ===================================================================== */}
+      <section className="w-full bg-[#111315] text-white border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          {/* Left: Interactive 360° Drag Stage */}
+          <div className="lg:col-span-6">
             <div
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
-              className="relative flex-1 min-h-[210px] rounded-2xl bg-gradient-to-b from-[#111B30] to-[#080C16] border border-white/10 flex flex-col items-center justify-center overflow-hidden select-none cursor-grab active:cursor-grabbing"
-              style={{ perspective: '900px' }}
+              className="relative h-[300px] sm:h-[360px] rounded-3xl bg-gradient-to-b from-[#1A2029] to-[#0D1015] border border-white/10 flex flex-col items-center justify-center overflow-hidden select-none cursor-grab active:cursor-grabbing"
+              style={{ perspective: '950px' }}
             >
               <div
-                className="absolute w-52 h-52 rounded-full blur-3xl opacity-35 pointer-events-none"
+                className="absolute w-64 h-64 rounded-full blur-3xl opacity-25 pointer-events-none"
                 style={{
                   background:
                     gripMode === 'oily'
-                      ? '#0066FF'
+                      ? '#0055B8'
                       : gripMode === 'wet'
-                        ? '#06B6D4'
+                        ? '#0EA5E9'
                         : '#84BD00',
                 }}
               />
@@ -215,113 +219,128 @@ export function KineticBentoHero({
                 className={`relative z-10 flex items-center justify-center transition-transform duration-150 ${
                   fitSku === 'DC 386'
                     ? ''
-                    : 'glove-photo-frame w-44 h-44 rounded-3xl bg-gradient-to-b from-white to-slate-100 p-3 shadow-2xl ring-1 ring-white/30'
+                    : 'glove-photo-frame w-52 h-52 rounded-3xl bg-white p-4 shadow-2xl'
                 }`}
                 style={{
-                  transform: `rotateY(${rotateDeg}deg) rotateX(${tiltX}deg) scale(1.02)`,
+                  transform: `rotateY(${rotateDeg}deg) rotateX(${tiltX}deg) scale(1.03)`,
                 }}
               >
                 <img
                   src={fitSku === 'DC 386' ? './images/glove-360-hero.jpg' : activeFitProduct.image}
-                  alt={`${activeFitProduct.name} interactive 360° preview`}
+                  alt={activeFitProduct.name}
                   draggable={false}
                   className={
                     fitSku === 'DC 386'
-                      ? 'max-h-[175px] w-auto object-contain rounded-2xl mix-blend-lighten'
-                      : 'max-h-[155px] w-auto object-contain'
+                      ? 'max-h-[240px] w-auto object-contain rounded-2xl mix-blend-lighten'
+                      : 'max-h-[190px] w-auto object-contain'
                   }
                 />
               </div>
-              <div className="relative z-10 mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-slate-200">
-                <Rotate3D className="w-3 h-3 text-[#60A5FA]" />
+              <div className="relative z-10 mt-3 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-slate-200">
+                <Rotate3D className="w-3.5 h-3.5 text-[#84BD00]" />
                 Drag to Rotate ({Math.round(rotateDeg)}°)
               </div>
             </div>
+          </div>
 
-            {/* Interactive Wet / Oily / Dry Grip Mode + Live Readout */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="inline-flex bg-white/10 p-1 rounded-full border border-white/10">
-                  {(['dry', 'oily', 'wet'] as const).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => setGripMode(mode)}
-                      className={`px-3 py-1 rounded-full text-xs font-bold capitalize transition-colors cursor-pointer ${
-                        gripMode === mode ? 'bg-[#0066FF] text-white' : 'text-slate-300 hover:text-white'
-                      }`}
-                    >
-                      {mode} Grip
-                    </button>
-                  ))}
-                </div>
-                <div className="text-right">
-                  <div className="text-xs font-mono font-bold text-[#84BD00]">{gripScore}/100</div>
-                  <div className="text-[11px] text-slate-400">
-                    {activeFitProduct.en388 ? `EN 388 ${activeFitProduct.en388}` : 'Verified Rating'}
-                  </div>
-                </div>
-              </div>
+          {/* Right: Clean Interactive Grip Telemetry */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#84BD00]">
+                <Rotate3D className="w-3.5 h-3.5" />
+                360° Product View
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                {activeFitProduct.name}
+              </h2>
+              <p className="text-sm text-slate-300 max-w-lg">
+                {activeFitProduct.summary}
+              </p>
+            </div>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
-                {VIRTUAL_FIT_SKUS.map((sku) => (
+            {/* Interactive Grip Selector + Score */}
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="inline-flex bg-white/10 p-1 rounded-full border border-white/10">
+                {(['dry', 'oily', 'wet'] as const).map((mode) => (
                   <button
-                    key={sku}
+                    key={mode}
                     type="button"
-                    onClick={() => {
-                      setFitSku(sku);
-                      setRotateDeg(-8);
-                    }}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border transition-colors shrink-0 cursor-pointer ${
-                      fitSku === sku
-                        ? 'bg-white text-[#0B111E] border-white'
-                        : 'bg-white/5 text-slate-300 border-white/10 hover:border-white/30'
+                    onClick={() => setGripMode(mode)}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold capitalize transition-colors cursor-pointer ${
+                      gripMode === mode ? 'bg-[#84BD00] text-[#111315]' : 'text-slate-300 hover:text-white'
                     }`}
                   >
-                    {sku}
+                    {mode} Grip
                   </button>
                 ))}
               </div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-mono font-extrabold text-[#84BD00]">{gripScore}/100</span>
+                <span className="text-xs font-mono text-slate-400">
+                  {activeFitProduct.en388 ? `EN 388 ${activeFitProduct.en388}` : ''}
+                </span>
+              </div>
+            </div>
+
+            {/* SKU Selector + CTA */}
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              {VIRTUAL_FIT_SKUS.map((sku) => (
+                <button
+                  key={sku}
+                  type="button"
+                  onClick={() => {
+                    setFitSku(sku);
+                    setRotateDeg(-8);
+                  }}
+                  className={`px-3.5 py-2 rounded-full text-xs font-mono font-bold border transition-colors cursor-pointer ${
+                    fitSku === sku
+                      ? 'bg-white text-[#111315] border-white'
+                      : 'bg-transparent text-slate-300 border-white/20 hover:border-white/50'
+                  }`}
+                >
+                  {sku}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => onInspectProduct(activeFitProduct)}
+                className="ml-auto px-5 py-2 rounded-full border border-[#84BD00] text-[#84BD00] hover:bg-[#84BD00] hover:text-[#111315] text-xs font-extrabold transition-colors cursor-pointer"
+              >
+                Full Specifications →
+              </button>
             </div>
           </div>
         </div>
+      </section>
 
-        {/* ROW 2: EMERALD EBT® (6 cols) + WHITE SAMPLE EVALUATION KIT (6 cols) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          {/* TILE 3: EMERALD EBT® BIODEGRADABLE NITRILE */}
-          <div className="lg:col-span-6 rounded-[28px] bg-gradient-to-br from-[#065F46] via-[#047857] to-[#0B3B2E] text-white p-5 sm:p-6 shadow-bento flex flex-col justify-between gap-4 relative overflow-hidden">
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-200">
-                  <Leaf className="w-3.5 h-3.5" />
-                  Eco Best Technology® (EBT)
-                </span>
-                <h3 className="text-xl font-extrabold leading-tight">
-                  Biodegradable Single-Use Nitrile
-                </h3>
-                <p className="text-xs text-emerald-100/90 max-w-md">
-                  Engineered to biodegrade in active landfills without compromising chemical barrier strength—ideal for pharma, food, and ESG-driven plants.
-                </p>
-              </div>
-              <img
-                src="./images/ebt-hero.jpg"
-                alt="SHOWA EBT biodegradable green nitrile glove"
-                className="w-20 h-20 rounded-2xl object-cover border border-white/20 shadow-lg shrink-0"
-                width={80}
-                height={80}
-              />
-            </div>
+      {/* =====================================================================
+          BANNER 3: SINGLE FULL-WIDTH EBT® BIODEGRADABLE BANNER (SHOWA Green DNA)
+         ===================================================================== */}
+      <section className="w-full bg-gradient-to-br from-[#0A2E1F] via-[#0E3F2B] to-[#082217] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7 space-y-5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#84BD00]">
+              <Leaf className="w-4 h-4" />
+              Eco Best Technology® (EBT)
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              Biodegradable Nitrile. Zero Compromise.
+            </h2>
+            <p className="text-sm sm:text-base text-emerald-100/85 max-w-xl">
+              Single-use nitrile engineered to biodegrade in active landfills while keeping full shelf life and chemical barrier strength.
+            </p>
 
-            <div className="bg-black/25 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 space-y-2">
+            {/* Interactive Timeline Scrubber */}
+            <div className="max-w-xl bg-black/25 border border-white/15 rounded-2xl p-5 space-y-2.5">
               <div className="flex items-center justify-between text-xs font-bold">
-                <span>Landfill Breakdown Simulator</span>
-                <span className="font-mono text-emerald-200">
+                <span>Landfill Biodegradation Timeline (ASTM D5511)</span>
+                <span className="font-mono text-[#84BD00]">
                   {ebtPct}% · Day {ebtDay}
                 </span>
               </div>
               <div className="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#84BD00] to-[#34D399] transition-all duration-150"
+                  className="h-full rounded-full bg-[#84BD00] transition-all duration-150"
                   style={{ width: `${Math.max(6, ebtPct)}%` }}
                 />
               </div>
@@ -335,90 +354,102 @@ export function KineticBentoHero({
                 aria-label="Scrub EBT biodegradation days"
                 className="w-full accent-[#84BD00] cursor-pointer"
               />
-              <div className="flex justify-between text-[11px] text-emerald-100/80">
-                <span>Day 0 (Full Shelf Life)</span>
-                <span>ASTM D5511: 82% in 386d</span>
+              <div className="flex justify-between text-[11px] text-emerald-200/75">
+                <span>Day 0 · Full Shelf Life</span>
+                <span>Day 386 · 82% Biodegraded</span>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => onJumpCategory('ebt')}
-              className="w-full py-2.5 px-4 rounded-full bg-white text-[#064E3B] hover:bg-emerald-50 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="px-6 py-3 rounded-full bg-[#84BD00] hover:bg-[#74A700] text-[#111315] text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition-colors cursor-pointer"
             >
               Explore EBT® Range
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
-          {/* TILE 4: WHITE SAMPLE EVALUATION KIT */}
-          <div className="lg:col-span-6 rounded-[28px] bg-white border border-slate-200/80 p-5 sm:p-6 shadow-bento flex flex-col justify-between gap-4">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0066FF]">
-                  <Droplets className="w-3.5 h-3.5" />
-                  Dealer Sample Kit
-                </span>
-                <span className="text-xs font-mono font-bold text-slate-500">{trunkSkus.length} selected</span>
-              </div>
-              <h3 className="text-xl font-extrabold text-[#0B111E] mt-0.5">
-                Build a Sample Evaluation Kit
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Select gloves below to request physical samples for dealer demonstrations or plant-floor trials.
+          <div className="lg:col-span-5 flex justify-center">
+            <img
+              src="./images/ebt-hero.jpg"
+              alt="SHOWA EBT biodegradable single-use nitrile glove"
+              loading="lazy"
+              className="w-full max-w-sm rounded-3xl border border-white/15 shadow-2xl object-cover"
+              width={420}
+              height={420}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          BANNER 4: SINGLE FULL-WIDTH SAMPLE EVALUATION KIT BANNER (Clean White)
+         ===================================================================== */}
+      <section className="w-full bg-white border-t border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-16 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#0055B8]">
+                Sample Evaluation Kit
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111315]">
+                Test SHOWA® on Your Plant Floor
+              </h2>
+              <p className="text-sm text-slate-600 max-w-xl">
+                Select gloves below to request physical samples for distributor demonstrations or factory trials.
               </p>
             </div>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              {starterProducts.map((prod) => {
-                const picked = trunkSkus.includes(prod.sku);
-                return (
-                  <button
-                    key={prod.id}
-                    type="button"
-                    onClick={() => onToggleTrunk(prod.sku)}
-                    className={`relative rounded-2xl p-2.5 text-left border transition-all cursor-pointer flex items-center gap-2.5 ${
-                      picked
-                        ? 'border-[#0066FF] bg-blue-50/70 ring-1 ring-[#0066FF]'
-                        : 'border-slate-200 bg-slate-50/60 hover:border-slate-300'
-                    }`}
-                  >
-                    <div className="glove-photo-frame w-12 h-12 rounded-xl bg-white border border-slate-100 flex items-center justify-center shrink-0 overflow-hidden">
-                      <img
-                        src={prod.image}
-                        alt={prod.name}
-                        className="w-11 h-11 object-contain"
-                        width={44}
-                        height={44}
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-extrabold text-[#0B111E] truncate">{prod.sku}</div>
-                      <div className="text-[11px] text-slate-500 truncate">{prod.en388 || 'EBT® Eco'}</div>
-                    </div>
-                    <span
-                      className={`absolute top-2 right-2 w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
-                        picked ? 'bg-[#0066FF] text-white' : 'bg-white border border-slate-300 text-transparent'
-                      }`}
-                    >
-                      <Check className="w-2.5 h-2.5" />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
             <button
               type="button"
               onClick={() => onOpenTrunk()}
-              className="w-full py-2.5 px-4 rounded-full bg-[#0066FF] hover:bg-[#0052D4] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+              className="px-6 py-3 rounded-full bg-[#111315] hover:bg-[#0055B8] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition-colors cursor-pointer self-start md:self-auto shrink-0"
             >
               Request Sample Kit ({trunkSkus.length})
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {starterProducts.map((prod) => {
+              const picked = trunkSkus.includes(prod.sku);
+              return (
+                <button
+                  key={prod.id}
+                  type="button"
+                  onClick={() => onToggleTrunk(prod.sku)}
+                  className={`relative rounded-2xl p-5 text-left border transition-all cursor-pointer flex flex-col justify-between gap-4 ${
+                    picked
+                      ? 'border-[#0055B8] bg-[#F4F8FD] ring-1 ring-[#0055B8]'
+                      : 'border-slate-200 bg-[#FAFAFA] hover:border-slate-300'
+                  }`}
+                >
+                  <span
+                    className={`absolute top-4 right-4 w-5 h-5 rounded-full flex items-center justify-center ${
+                      picked ? 'bg-[#0055B8] text-white' : 'bg-white border border-slate-300 text-transparent'
+                    }`}
+                  >
+                    <Check className="w-3 h-3" />
+                  </span>
+                  <div className="glove-photo-frame h-36 rounded-xl bg-white flex items-center justify-center p-2 overflow-hidden">
+                    <img
+                      src={prod.image}
+                      alt={prod.name}
+                      loading="lazy"
+                      className="max-h-32 w-auto object-contain"
+                    />
+                  </div>
+                  <div>
+                    <div className="text-xs font-mono font-bold text-[#0055B8]">{prod.sku}</div>
+                    <div className="text-sm font-extrabold text-[#111315] mt-0.5">{prod.name}</div>
+                    <div className="text-xs text-slate-500 mt-0.5">{prod.en388 ? `EN 388 ${prod.en388}` : 'EBT® Biodegradable'}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, Clock, PackagePlus, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, PackagePlus, X } from 'lucide-react';
 import { BLOG_POSTS, type BlogPost } from '../data/blogs';
 import { SHOWA_PRODUCTS, type ShowaProduct } from '../data/products';
 
@@ -57,155 +57,106 @@ export function BlogsPage({ onInspectProduct, onOpenTrunk }: BlogsPageProps) {
   const filtered =
     selectedCat === 'All' ? BLOG_POSTS : BLOG_POSTS.filter((p) => p.category === selectedCat);
 
-  const featured = filtered[0];
-  const rest = filtered.slice(1);
-
   return (
-    <section className="px-3 sm:px-6 pt-4 sm:pt-6 pb-12">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0066FF]">
-              <BookOpen className="w-3.5 h-3.5" />
-              Knowledge Hub &amp; Insights
-            </span>
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0B111E] mt-1">
-              SHOWA® India Blogs &amp; Safety Guides
-            </h1>
-            <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-              Practical guidance on EN/ISO safety standards, ESG hand protection, and distributor growth playbooks for Indian manufacturing teams.
-            </p>
-          </div>
+    <div className="space-y-0">
+      {/* 1. FULL-WIDTH LANDING BANNER FIRST */}
+      <section className="relative w-full min-h-[340px] sm:min-h-[400px] bg-[#111315] text-white overflow-hidden flex items-end">
+        <img
+          src="./images/station-cold.jpg"
+          alt="SHOWA India safety guides and technical insights"
+          fetchPriority="high"
+          className="absolute inset-0 w-full h-full object-cover opacity-50"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#111315] via-[#111315]/55 to-transparent" />
+        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-12 space-y-3">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#84BD00]">
+            Knowledge Hub
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
+            Safety Standards &amp; Industry Guides
+          </h1>
+          <p className="text-sm sm:text-base text-slate-200 max-w-xl">
+            Concise technical briefs on EN/ISO standards, biodegradable EBT® compliance, and distributor growth.
+          </p>
+        </div>
+      </section>
 
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      {/* 2. FILTER BAR + CLEAN ARTICLE GRID */}
+      <section className="w-full bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
             {BLOG_CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCat(cat)}
-                className={`px-3.5 py-2 rounded-full text-xs font-bold border shrink-0 transition-colors cursor-pointer ${
+                className={`px-4 py-2 rounded-full text-xs font-bold border shrink-0 transition-colors cursor-pointer ${
                   selectedCat === cat
-                    ? 'bg-[#0B111E] text-white border-[#0B111E]'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-[#0066FF]'
+                    ? 'bg-[#111315] text-white border-[#111315]'
+                    : 'bg-[#FAFAFA] text-slate-700 border-slate-200 hover:border-[#0055B8]'
                 }`}
               >
                 {cat}
               </button>
             ))}
           </div>
-        </div>
 
-        {/* Featured Article Bento */}
-        {featured && (
-          <article className="rounded-[28px] bg-white border border-slate-200/80 shadow-bento overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-            <div className="lg:col-span-6 relative min-h-[240px] lg:min-h-[340px] bg-[#0B111E]">
-              <img
-                src={featured.image}
-                alt={featured.title}
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            </div>
-            <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-4">
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0066FF] font-bold">
-                    {featured.category}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-slate-400 font-semibold">
-                    <Clock className="w-3.5 h-3.5" />
-                    {featured.readTime}
-                  </span>
-                </div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B111E] leading-snug">
-                  {featured.title}
-                </h2>
-                <p className="text-sm text-slate-600 leading-relaxed">{featured.excerpt}</p>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-                <div className="flex flex-wrap gap-1.5">
-                  {featured.relatedSkus.map((sku) => (
-                    <span
-                      key={sku}
-                      className="px-2 py-0.5 rounded-md bg-slate-100 font-mono text-[11px] font-bold text-slate-700"
-                    >
-                      {sku}
-                    </span>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActivePost(featured)}
-                  className="px-4 py-2.5 rounded-full bg-[#0066FF] hover:bg-[#0052D4] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-                >
-                  Read Full Article
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </article>
-        )}
-
-        {/* Remaining Articles Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {rest.map((post) => (
-            <article
-              key={post.id}
-              className="rounded-[26px] bg-white border border-slate-200/80 shadow-bento overflow-hidden flex flex-col justify-between group"
-            >
-              <div>
-                <div className="h-44 overflow-hidden bg-[#0B111E]">
-                  <img
-                    src={post.image}
-                    alt={post.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-5 space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0066FF] font-bold">
-                      {post.category}
-                    </span>
-                    <span className="text-slate-400 font-semibold">{post.readTime}</span>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filtered.map((post) => (
+              <article
+                key={post.id}
+                className="rounded-3xl bg-[#FAFAFA] border border-slate-200/80 hover:border-[#0055B8] overflow-hidden flex flex-col justify-between group transition-colors"
+              >
+                <div>
+                  <div className="h-48 overflow-hidden bg-[#111315]">
+                    <img
+                      src={post.image}
+                      alt={post.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
                   </div>
-                  <h3 className="text-base font-extrabold text-[#0B111E] leading-snug">{post.title}</h3>
-                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">{post.excerpt}</p>
+                  <div className="p-6 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-bold text-[#0055B8]">{post.category}</span>
+                      <span className="inline-flex items-center gap-1 text-slate-400 font-semibold">
+                        <Clock className="w-3.5 h-3.5" />
+                        {post.readTime}
+                      </span>
+                    </div>
+                    <h2 className="text-base font-extrabold text-[#111315] leading-snug">{post.title}</h2>
+                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{post.excerpt}</p>
+                  </div>
                 </div>
-              </div>
-              <div className="px-5 pb-5 pt-2 flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono text-slate-400">
-                  {post.relatedSkus.slice(0, 2).join(' · ')}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActivePost(post)}
-                  className="text-xs font-extrabold text-[#0066FF] hover:text-[#0052D4] inline-flex items-center gap-1 cursor-pointer"
-                >
-                  Read Article
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </article>
-          ))}
+                <div className="px-6 pb-6 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setActivePost(post)}
+                    className="text-xs font-extrabold text-[#111315] group-hover:text-[#0055B8] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    Read Article
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Native Accessible Article Reader Dialog */}
       <dialog
         ref={dialogRef}
         {...({ closedby: 'any' } as Record<string, string>)}
         aria-labelledby={titleId}
-        className="bento-dialog w-full rounded-[28px] overflow-hidden shadow-2xl"
+        className="bento-dialog w-full rounded-3xl overflow-hidden shadow-2xl"
       >
         {activePost && (
-          <div className="bg-white text-[#0B111E] rounded-[28px] border border-slate-200 max-h-[88dvh] overflow-y-auto">
+          <div className="bg-white text-[#111315] rounded-3xl border border-slate-200 max-h-[88dvh] overflow-y-auto">
             <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-md px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs">
-                <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0066FF] font-bold">
-                  {activePost.category}
-                </span>
-                <span className="text-slate-400 font-semibold">{activePost.readTime}</span>
+                <span className="font-bold text-[#0055B8]">{activePost.category}</span>
+                <span className="text-slate-400">· {activePost.readTime}</span>
               </div>
               <button
                 type="button"
@@ -219,12 +170,9 @@ export function BlogsPage({ onInspectProduct, onOpenTrunk }: BlogsPageProps) {
             </div>
 
             <div className="p-5 sm:p-8 space-y-6">
-              <div className="space-y-3">
-                <h1 id={titleId} className="text-2xl sm:text-3xl font-extrabold leading-tight">
-                  {activePost.title}
-                </h1>
-                <p className="text-sm text-slate-600 leading-relaxed">{activePost.excerpt}</p>
-              </div>
+              <h1 id={titleId} className="text-2xl sm:text-3xl font-extrabold leading-tight">
+                {activePost.title}
+              </h1>
 
               <img
                 src={activePost.image}
@@ -235,66 +183,60 @@ export function BlogsPage({ onInspectProduct, onOpenTrunk }: BlogsPageProps) {
               <div className="space-y-5">
                 {activePost.sections.map((sec) => (
                   <div key={sec.heading} className="space-y-1.5">
-                    <h2 className="text-base sm:text-lg font-extrabold text-[#0B111E]">{sec.heading}</h2>
+                    <h2 className="text-base sm:text-lg font-extrabold">{sec.heading}</h2>
                     <p className="text-sm text-slate-700 leading-relaxed">{sec.body}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200/70 p-4 space-y-2">
-                <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+              <div className="rounded-2xl bg-[#F4F9EB] border border-[#84BD00]/30 p-4 space-y-2">
+                <div className="text-xs font-extrabold uppercase tracking-wider text-[#4A6B00]">
                   Key Takeaways
                 </div>
-                <ul className="space-y-1.5 text-xs text-emerald-950">
+                <ul className="space-y-1.5 text-xs text-slate-800">
                   {activePost.keyTakeaways.map((tk) => (
                     <li key={tk} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#0EA674] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#84BD00] shrink-0 mt-0.5" />
                       <span>{tk}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              {/* Referenced SHOWA Models */}
-              <div className="pt-3 border-t border-slate-100 space-y-3">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Referenced SHOWA® Models
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {activePost.relatedSkus.map((sku) => {
-                    const prod = SHOWA_PRODUCTS.find((p) => p.sku === sku);
-                    if (!prod) return null;
-                    return (
-                      <button
-                        key={sku}
-                        type="button"
-                        onClick={() => {
-                          dialogRef.current?.close();
-                          onInspectProduct(prod);
-                        }}
-                        className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-[#0066FF] hover:text-white text-xs font-bold font-mono transition-colors cursor-pointer"
-                      >
-                        {prod.sku} · Specs →
-                      </button>
-                    );
-                  })}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      dialogRef.current?.close();
-                      onOpenTrunk();
-                    }}
-                    className="ml-auto px-4 py-1.5 rounded-full bg-[#0066FF] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <PackagePlus className="w-3.5 h-3.5" />
-                    Request Sample Kit
-                  </button>
-                </div>
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                {activePost.relatedSkus.map((sku) => {
+                  const prod = SHOWA_PRODUCTS.find((p) => p.sku === sku);
+                  if (!prod) return null;
+                  return (
+                    <button
+                      key={sku}
+                      type="button"
+                      onClick={() => {
+                        dialogRef.current?.close();
+                        onInspectProduct(prod);
+                      }}
+                      className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-[#111315] hover:text-white text-xs font-bold font-mono transition-colors cursor-pointer"
+                    >
+                      {prod.sku} · Specs →
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    dialogRef.current?.close();
+                    onOpenTrunk();
+                  }}
+                  className="ml-auto px-4 py-1.5 rounded-full bg-[#84BD00] text-[#111315] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <PackagePlus className="w-3.5 h-3.5" />
+                  Request Sample Kit
+                </button>
               </div>
             </div>
           </div>
         )}
       </dialog>
-    </section>
+    </div>
   );
 }

@@ -24,8 +24,8 @@ export function Footer({ activePage, onNavigate, onJumpCategory, onOpenTrunk }: 
   };
 
   return (
-    <footer className="px-3 sm:px-6 pt-4 pb-8">
-      <div className="max-w-7xl mx-auto rounded-[28px] bg-white border border-slate-200/80 p-6 sm:p-8 shadow-bento space-y-8">
+    <footer className="w-full bg-[#FAFAFA] border-t border-slate-200/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8">
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-3">
@@ -39,14 +39,14 @@ export function Footer({ activePage, onNavigate, onJumpCategory, onOpenTrunk }: 
                 height={36}
               />
             </a>
-            <p className="text-xs text-slate-600 leading-relaxed max-w-sm">
-              Authorized India Distribution Partner: <strong>Glide Brands</strong>. Vertically integrated industrial hand protection engineered by SHOWA Group, Himeji, Japan since 1954.
+            <p className="text-xs text-slate-600 leading-relaxed max-w-xs">
+              Authorized India Distribution Partner: <strong>Glide Brands</strong>. Engineered in Himeji, Japan since 1954.
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               <button
                 type="button"
                 onClick={onOpenTrunk}
-                className="px-4 py-2 rounded-full bg-[#0066FF] hover:bg-[#0052D4] text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[#111315] hover:bg-[#0055B8] text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 Become a Distributor
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -55,7 +55,7 @@ export function Footer({ activePage, onNavigate, onJumpCategory, onOpenTrunk }: 
                 href="./docs/SHOWA-Official-Catalogue.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+                className="px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:border-slate-400 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
               >
                 <FileDown className="w-3.5 h-3.5" />
                 Catalogue PDF
@@ -77,8 +77,8 @@ export function Footer({ activePage, onNavigate, onJumpCategory, onOpenTrunk }: 
                     aria-current={activePage === item.id ? 'page' : undefined}
                     className={`transition-colors ${
                       activePage === item.id
-                        ? 'text-[#0066FF]'
-                        : 'text-slate-700 hover:text-[#0066FF]'
+                        ? 'text-[#0055B8]'
+                        : 'text-slate-700 hover:text-[#0055B8]'
                     }`}
                   >
                     {item.label}
@@ -99,7 +99,7 @@ export function Footer({ activePage, onNavigate, onJumpCategory, onOpenTrunk }: 
                   <button
                     type="button"
                     onClick={() => onJumpCategory(cat.id)}
-                    className="hover:text-[#0066FF] transition-colors cursor-pointer text-left"
+                    className="hover:text-[#0055B8] transition-colors cursor-pointer text-left"
                   >
                     {cat.label}
                   </button>
@@ -108,17 +108,17 @@ export function Footer({ activePage, onNavigate, onJumpCategory, onOpenTrunk }: 
             </ul>
           </div>
 
-          {/* Partner Actions Column */}
+          {/* Resources Column */}
           <div className="lg:col-span-2 space-y-3">
             <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
-              B2B Resources
+              Resources
             </h2>
             <ul className="space-y-2 text-xs font-semibold text-slate-600">
               <li>
                 <button
                   type="button"
                   onClick={onOpenTrunk}
-                  className="hover:text-[#0066FF] transition-colors cursor-pointer text-left"
+                  className="hover:text-[#0055B8] transition-colors cursor-pointer text-left"
                 >
                   Request Sample Kit
                 </button>
@@ -127,7 +127,7 @@ export function Footer({ activePage, onNavigate, onJumpCategory, onOpenTrunk }: 
                 <button
                   type="button"
                   onClick={() => onNavigate('about')}
-                  className="hover:text-[#0066FF] transition-colors cursor-pointer text-left"
+                  className="hover:text-[#0055B8] transition-colors cursor-pointer text-left"
                 >
                   4-Week Trial Program
                 </button>
@@ -136,28 +136,18 @@ export function Footer({ activePage, onNavigate, onJumpCategory, onOpenTrunk }: 
                 <button
                   type="button"
                   onClick={() => onNavigate('applications')}
-                  className="hover:text-[#0066FF] transition-colors cursor-pointer text-left"
+                  className="hover:text-[#0055B8] transition-colors cursor-pointer text-left"
                 >
-                  EN / ISO Standards Guide
+                  EN / ISO Standards
                 </button>
-              </li>
-              <li>
-                <a
-                  href="./docs/SHOWA-Official-Catalogue.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#0066FF] transition-colors"
-                >
-                  112-Page Technical PDF
-                </a>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
+        <div className="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500">
           <span>© {new Date().getFullYear()} Glide Brands · Authorized SHOWA® Partner for India.</span>
-          <span>EN 388 · EN ISO 374 · EN 511 · EN 16350 Compliant Portfolio</span>
+          <span>EN 388 · EN ISO 374 · EN 511 · EN 16350</span>
         </div>
       </div>
     </footer>
