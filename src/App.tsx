@@ -90,8 +90,6 @@ export default function App() {
       <Navbar
         activePage={activePage}
         onNavigate={navigate}
-        trunkCount={trunkSkus.length}
-        onOpenTrunk={() => handleOpenTrunk()}
       />
 
       <main className="flex-1">
