@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+
+  /* Modern Web Guidance: prevent page scroll chaining behind native modal dialogs */
+  dialog:modal {
+    overscroll-behavior: contain;
+    max-width: min(94vw, 880px);
+    max-height: 90dvh;
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgba(11, 17, 30, 0.62);
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* Modern Web Guidance: discrete top-layer dialog entry/exit animation with reduced-motion respect */
+dialog.bento-dialog {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition:
+    opacity 0.22s ease-out,
+    transform 0.22s ease-out,
+    display 0.22s allow-discrete,
+    overlay 0.22s allow-discrete;
+}
+
+dialog.bento-dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  dialog.bento-dialog[open] {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.bento-dialog {
+    transform: none;
+    transition: opacity 0.12s ease-out, display 0.12s allow-discrete, overlay 0.12s allow-discrete;
+  }
+  .pulse-hotspot::after {
+    animation: none !important;
+  }
+}
+
+@keyframes hotspotPulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  75% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.pulse-hotspot::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  animation: hotspotPulse 2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+/* Hide thin catalogue column border inside cropped official PDF studio photos */
+.glove-photo-frame img {
+  mix-blend-mode: multiply;
+  clip-path: inset(0 6% 0 11%);
+}
+
+/* Subtle scrollbar hiding for horizontal pill strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
