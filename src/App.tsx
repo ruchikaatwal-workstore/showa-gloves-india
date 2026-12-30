@@ -1,13 +1,32 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
-import { KineticBentoHero } from './components/KineticBentoHero';
-import { AssemblyWalkthrough } from './components/AssemblyWalkthrough';
-import { ProductCatalog } from './components/ProductCatalog';
-import { FourWeekTrialSection } from './components/FourWeekTrialSection';
+import { Footer } from './components/Footer';
 import { ProductModal } from './components/ProductModal';
 import { DealerTrunkModal } from './components/DealerTrunkModal';
 import { AccessGate } from './components/AccessGate';
+import { HomePage, type PageId } from './pages/HomePage';
+import { AboutPage } from './pages/AboutPage';
+import { ApplicationsPage } from './pages/ApplicationsPage';
+import { ProductsPage } from './pages/ProductsPage';
+import { BlogsPage } from './pages/BlogsPage';
 import type { CategoryId, ShowaProduct } from './data/products';
+
+const PAGE_TITLES: Record<PageId, string> = {
+  home: 'SHOWA® Gloves India — Industrial Hand Protection | Glide Brands',
+  about: 'About Us — SHOWA® Japan × Glide Brands India',
+  applications: 'Applications — SHOWA® Industrial Hand Protection India',
+  products: 'Products — SHOWA® Hand Protection Categories | Glide Brands',
+  blogs: 'Blogs & Safety Guides — SHOWA® Gloves India',
+};
+
+function parseHashRoute(hash: string): PageId {
+  const clean = hash.replace(/^#\/?/, '').split('?')[0].toLowerCase();
+  if (clean === 'about') return 'about';
+  if (clean === 'applications') return 'applications';
+  if (clean === 'products') return 'products';
+  if (clean === 'blogs') return 'blogs';
+  return 'home';
+}
 
 export default function App() {
   const [unlocked, setUnlocked] = useState<boolean>(() => {
@@ -18,31 +37,34 @@ export default function App() {
       return false;
     }
   });
+  const [activePage, setActivePage] = useState<PageId>(() => parseHashRoute(window.location.hash));
   const [trunkSkus, setTrunkSkus] = useState<string[]>(['DC 386', 'S-TEX 377', 'EBT-6110']);
   const [activeCategory, setActiveCategory] = useState<CategoryId>('all');
   const [inspectedProduct, setInspectedProduct] = useState<ShowaProduct | null>(null);
   const [trunkOpen, setTrunkOpen] = useState(false);
   const [trunkTerritory, setTrunkTerritory] = useState<string | undefined>(undefined);
-  const [activeSection, setActiveSection] = useState('showroom');
 
   useEffect(() => {
-    const ids = ['showroom', 'walkthrough', 'catalog', 'trial'];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-            break;
-          }
-        }
-      },
-      { rootMargin: '-30% 0px -55% 0px' }
-    );
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
+    const onHashChange = () => {
+      setActivePage(parseHashRoute(window.location.hash));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[activePage];
+  }, [activePage]);
+
+  const navigate = useCallback((page: PageId) => {
+    const targetHash = page === 'home' ? '#/' : `#/${page}`;
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    } else {
+      setActivePage(page);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    return () => observer.disconnect();
   }, []);
 
   const toggleTrunkSku = (sku: string) => {
@@ -56,7 +78,7 @@ export default function App() {
 
   const handleJumpCategory = (cat: CategoryId) => {
     setActiveCategory(cat);
-    document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+    navigate('products');
   };
 
   if (!unlocked) {
@@ -64,76 +86,65 @@ export default function App() {
   }
 
   return (
-    <div id="top" className="min-h-screen overflow-x-clip bg-[#F2F4F8] text-[#0B111E] pb-24 lg:pb-10">
+    <div id="top" className="min-h-screen flex flex-col overflow-x-clip bg-[#F2F4F8] text-[#0B111E] pb-24 lg:pb-8">
       <Navbar
+        activePage={activePage}
+        onNavigate={navigate}
         trunkCount={trunkSkus.length}
         onOpenTrunk={() => handleOpenTrunk()}
-        activeSection={activeSection}
       />
 
-      <main>
-        <KineticBentoHero
-          trunkSkus={trunkSkus}
-          onToggleTrunk={toggleTrunkSku}
-          onInspectProduct={setInspectedProduct}
-          onOpenTrunk={handleOpenTrunk}
-          onJumpCategory={handleJumpCategory}
-        />
+      <main className="flex-1">
+        {activePage === 'home' && (
+          <HomePage
+            trunkSkus={trunkSkus}
+            onToggleTrunk={toggleTrunkSku}
+            onInspectProduct={setInspectedProduct}
+            onOpenTrunk={handleOpenTrunk}
+            onJumpCategory={handleJumpCategory}
+            onNavigate={navigate}
+          />
+        )}
 
-        <AssemblyWalkthrough
-          trunkSkus={trunkSkus}
-          onToggleTrunk={toggleTrunkSku}
-          onInspectProduct={setInspectedProduct}
-        />
+        {activePage === 'about' && (
+          <AboutPage onOpenTrunk={handleOpenTrunk} onNavigate={navigate} />
+        )}
 
-        <ProductCatalog
-          activeCategory={activeCategory}
-          onSelectCategory={setActiveCategory}
-          trunkSkus={trunkSkus}
-          onToggleTrunk={toggleTrunkSku}
-          onInspectProduct={setInspectedProduct}
-        />
+        {activePage === 'applications' && (
+          <ApplicationsPage
+            trunkSkus={trunkSkus}
+            onToggleTrunk={toggleTrunkSku}
+            onInspectProduct={setInspectedProduct}
+            onOpenTrunk={handleOpenTrunk}
+            onGoProducts={() => navigate('products')}
+          />
+        )}
 
-        <FourWeekTrialSection onOpenTrunk={handleOpenTrunk} />
+        {activePage === 'products' && (
+          <ProductsPage
+            activeCategory={activeCategory}
+            onSelectCategory={setActiveCategory}
+            onOpenTrunk={handleOpenTrunk}
+            onGoApplications={() => navigate('applications')}
+          />
+        )}
+
+        {activePage === 'blogs' && (
+          <BlogsPage
+            onInspectProduct={setInspectedProduct}
+            onOpenTrunk={handleOpenTrunk}
+          />
+        )}
       </main>
 
-      {/* Clean B2B Footer */}
-      <footer className="px-3 sm:px-6 pt-6 pb-8">
-        <div className="max-w-7xl mx-auto rounded-[28px] bg-white border border-slate-200/80 p-6 sm:p-8 shadow-bento flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-md">
-            <img
-              src="./images/showa-logo.png"
-              alt="SHOWA Group"
-              loading="lazy"
-              className="h-9 w-auto object-contain"
-              width={136}
-              height={36}
-            />
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Authorized India Distribution Partner: <strong>Glide Brands</strong>. Industrial hand protection engineered by SHOWA Group, Japan.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
-            <a
-              href="./docs/SHOWA-Official-Catalogue.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors"
-            >
-              Official Catalogue PDF
-            </a>
-            <button
-              type="button"
-              onClick={() => handleOpenTrunk()}
-              className="px-4 py-2 rounded-full bg-[#0066FF] hover:bg-[#0052D4] text-white transition-colors cursor-pointer"
-            >
-              Become an Authorized Dealer
-            </button>
-          </div>
-        </div>
-      </footer>
+      <Footer
+        activePage={activePage}
+        onNavigate={navigate}
+        onJumpCategory={handleJumpCategory}
+        onOpenTrunk={() => handleOpenTrunk()}
+      />
 
-      {/* Native Accessible Modals (Modern Web Guidance) */}
+      {/* Native Accessible Modals */}
       <ProductModal
         product={inspectedProduct}
         inTrunk={inspectedProduct ? trunkSkus.includes(inspectedProduct.sku) : false}

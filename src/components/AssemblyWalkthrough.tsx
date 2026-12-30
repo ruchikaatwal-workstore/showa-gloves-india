@@ -7,12 +7,14 @@ interface AssemblyWalkthroughProps {
   trunkSkus: string[];
   onToggleTrunk: (sku: string) => void;
   onInspectProduct: (product: ShowaProduct) => void;
+  onGoProducts?: () => void;
 }
 
 export function AssemblyWalkthrough({
   trunkSkus,
   onToggleTrunk,
   onInspectProduct,
+  onGoProducts,
 }: AssemblyWalkthroughProps) {
   const [activeIdx, setActiveIdx] = useState(0);
   const station = WALKTHROUGH_STATIONS[activeIdx];
@@ -198,9 +200,19 @@ export function AssemblyWalkthrough({
                 Next Factory Zone ({WALKTHROUGH_STATIONS[(activeIdx + 1) % WALKTHROUGH_STATIONS.length].step})
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
-              <a href="#catalog" className="text-xs font-bold text-slate-500 hover:text-slate-900">
-                Browse Full Range
-              </a>
+              {onGoProducts ? (
+                <button
+                  type="button"
+                  onClick={onGoProducts}
+                  className="text-xs font-bold text-slate-500 hover:text-slate-900 cursor-pointer"
+                >
+                  Browse Full Range
+                </button>
+              ) : (
+                <a href="#/products" className="text-xs font-bold text-slate-500 hover:text-slate-900">
+                  Browse Full Range
+                </a>
+              )}
             </div>
           </div>
         </div>

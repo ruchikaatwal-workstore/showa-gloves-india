@@ -18,6 +18,7 @@ interface KineticBentoHeroProps {
   onInspectProduct: (product: ShowaProduct) => void;
   onOpenTrunk: (territory?: string) => void;
   onJumpCategory: (cat: CategoryId) => void;
+  onOpenApplications?: () => void;
 }
 
 const VIRTUAL_FIT_SKUS = ['DC 386', 'S-TEX 377', 'XC810', 'SHOWA-377'];
@@ -62,6 +63,7 @@ export function KineticBentoHero({
   onInspectProduct,
   onOpenTrunk,
   onJumpCategory,
+  onOpenApplications,
 }: KineticBentoHeroProps) {
   const [heroIdx, setHeroIdx] = useState(0);
   const [fitSku, setFitSku] = useState('DC 386');
@@ -182,13 +184,14 @@ export function KineticBentoHero({
                 <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed">{activeSlide.sub}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <a
-                  href="#walkthrough"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white text-[#0B111E] hover:bg-slate-100 text-xs font-extrabold shadow transition-colors"
+                <button
+                  type="button"
+                  onClick={() => onOpenApplications?.()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white text-[#0B111E] hover:bg-slate-100 text-xs font-extrabold shadow transition-colors cursor-pointer"
                 >
                   Explore Applications
                   <ArrowRight className="w-3.5 h-3.5" />
-                </a>
+                </button>
                 <button
                   type="button"
                   onClick={() => onToggleTrunk(activeSlide.sku)}
