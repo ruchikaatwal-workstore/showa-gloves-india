@@ -3,7 +3,6 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ProductModal } from './components/ProductModal';
 import { DealerTrunkModal } from './components/DealerTrunkModal';
-import { AccessGate } from './components/AccessGate';
 import { HomePage, type PageId } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { ApplicationsPage } from './pages/ApplicationsPage';
@@ -29,14 +28,6 @@ function parseHashRoute(hash: string): PageId {
 }
 
 export default function App() {
-  const [unlocked, setUnlocked] = useState<boolean>(() => {
-    if (!import.meta.env.PROD) return true;
-    try {
-      return sessionStorage.getItem('showa_india_preview_unlocked') === '1';
-    } catch {
-      return false;
-    }
-  });
   const [activePage, setActivePage] = useState<PageId>(() => parseHashRoute(window.location.hash));
   const [trunkSkus, setTrunkSkus] = useState<string[]>(['DC 386', 'S-TEX 377', 'EBT-6110']);
   const [activeCategory, setActiveCategory] = useState<CategoryId>('all');
@@ -80,10 +71,6 @@ export default function App() {
     setActiveCategory(cat);
     navigate('products');
   };
-
-  if (!unlocked) {
-    return <AccessGate onUnlock={() => setUnlocked(true)} />;
-  }
 
   return (
     <div id="top" className="min-h-screen flex flex-col overflow-x-clip bg-white text-[#111315]">
